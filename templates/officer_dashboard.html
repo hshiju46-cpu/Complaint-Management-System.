@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Officer Dashboard - CivicVoice{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Officer Dashboard</h1>
+    <p class="text-gray-500 mt-2">Manage and resolve assigned complaints.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Stats Cards -->
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-indigo-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Assigned</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ assigned_count|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-indigo-100 rounded-full text-indigo-600">
+                <i class="fa-solid fa-list-check text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-yellow-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">In Progress</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ in_progress_count|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-yellow-100 rounded-full text-yellow-600">
+                <i class="fa-solid fa-person-digging text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-green-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Resolved</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ resolved_count|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-green-100 rounded-full text-green-600">
+                <i class="fa-solid fa-check-double text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-panel rounded-xl shadow-sm overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-gray-200 bg-white/50 flex justify-between items-center">
+        <h3 class="text-lg font-bold text-gray-800">My Tasks</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50/50">
+                <tr>
+                    <th scope="col" class="px-6 py-3">ID</th>
+                    <th scope="col" class="px-6 py-3">Reported By</th>
+                    <th scope="col" class="px-6 py-3">Title</th>
+                    <th scope="col" class="px-6 py-3">Category</th>
+                    <th scope="col" class="px-6 py-3 text-center">Evidence</th>
+                    <th scope="col" class="px-6 py-3 text-center">Proof of Work</th>
+                    <th scope="col" class="px-6 py-3">Status</th>
+                    <th scope="col" class="px-6 py-3 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in assigned_complaints %}
+                <tr class="bg-white/40 border-b hover:bg-black/5 transition-colors">
+                    <td class="px-6 py-4 font-medium text-gray-900">#{{ forloop.counter }}</td>
+                    <td class="px-6 py-4">{{ complaint.user.fullname }}</td>
+                    <td class="px-6 py-4">{{ complaint.title|truncatechars:30 }}</td>
+                    <td class="px-6 py-4">{{ complaint.category.name }}</td>
+                    <td class="px-6 py-4 text-center">
+                        {% if complaint.evidence %}
+                            <a href="{{ complaint.evidence.url }}" target="_blank" class="block" title="View Evidence">
+                                <img src="{{ complaint.evidence.url }}" alt="Evidence" class="w-10 h-10 object-cover rounded shadow-sm border border-gray-200 mx-auto hover:opacity-80 transition-opacity">
+                            </a>
+                        {% else %}
+                            <span class="text-gray-400 text-xs">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        {% if complaint.proof_of_work %}
+                            <a href="{{ complaint.proof_of_work.url }}" target="_blank" class="block" title="View Evidence">
+                                <img src="{{ complaint.proof_of_work.url }}" alt="Evidence" class="w-10 h-10 object-cover rounded shadow-sm border border-gray-200 mx-auto hover:opacity-80 transition-opacity">
+                            </a>
+                        {% else %}
+                            <span class="text-gray-400 text-xs">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-medium 
+                            {% if complaint.status == 'Pending' %}bg-yellow-100 text-yellow-800
+                            {% elif complaint.status == 'In Progress' %}bg-blue-100 text-blue-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="{% url 'update_complaint' complaint.id %}" class="inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors shadow-sm">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> Update
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                        <div class="inline-block p-4 rounded-full bg-gray-100 mb-3">
+                            <i class="fa-solid fa-clipboard-check text-2xl text-gray-400"></i>
+                        </div>
+                        <p class="font-medium text-gray-800">No tasks assigned.</p>
+                        <p class="text-sm">You're all caught up!</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

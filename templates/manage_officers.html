@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Officers - CivicVoice{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Manage Officers</h1>
+        <p class="text-gray-500 mt-2">Add, view, and remove department officers.</p>
+    </div>
+    <div class="mt-4 md:mt-0">
+        <a href="{% url 'admin_dashboard' %}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Add Officer Form -->
+    <div class="lg:col-span-1">
+        <div class="glass-panel rounded-xl shadow-sm overflow-hidden h-full">
+            <div class="px-6 py-4 border-b border-gray-200 bg-white/50">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-user-plus text-indigo-500 mr-2"></i> Add New Officer</h3>
+            </div>
+            <div class="p-6">
+                <form action="{% url 'manage_officers' %}" method="POST" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    
+                    <div>
+                        <label for="fullname" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" name="fullname" id="fullname" required
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm">
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" name="email" id="email" required
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm">
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" name="password" id="password" required
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full flex justify-center py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors mt-2">
+                        Create Officer Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Officers List -->
+    <div class="lg:col-span-2">
+        <div class="glass-panel rounded-xl shadow-sm overflow-hidden h-full flex flex-col">
+            <div class="px-6 py-4 border-b border-gray-200 bg-white/50">
+                <h3 class="text-lg font-bold text-gray-800">Assigned Officers</h3>
+            </div>
+            
+            <div class="overflow-x-auto flex-grow">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50/50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">Officer Name</th>
+                            <th scope="col" class="px-6 py-3">Email</th>
+                            <th scope="col" class="px-6 py-3">Assigned Tasks</th>
+                            <th scope="col" class="px-6 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in officers %}
+                        <tr class="bg-white/40 border-b hover:bg-black/5 transition-colors">
+                            <td class="px-6 py-4 font-medium text-gray-900">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mr-3 font-bold">
+                                        {{ officer.fullname|first|upper }}
+                                    </div>
+                                    {{ officer.fullname }}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">{{ officer.email }}</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                                    {{ officer.assigned_complaints.count }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <form action="{% url 'manage_officers' %}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to remove this officer?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="officer_id" value="{{ officer.id }}">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-colors" title="Remove Officer">
+                                        <i class="fa-solid fa-trash-can text-lg"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                <div class="inline-block p-4 rounded-full bg-gray-100 mb-3">
+                                    <i class="fa-solid fa-users-slash text-2xl text-gray-400"></i>
+                                </div>
+                                <p>No officers registered yet.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

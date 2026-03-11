@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - CivicVoice{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+    <p class="text-gray-500 mt-2">Manage users, officers, categories, and system complaints.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Stats Cards -->
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-indigo-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Complaints</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ total_complaints|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-indigo-100 rounded-full text-indigo-600">
+                <i class="fa-solid fa-list-ul text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-yellow-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Pending</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ pending_complaints|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-yellow-100 rounded-full text-yellow-600">
+                <i class="fa-solid fa-clock text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-green-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Resolved</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ resolved_complaints|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-green-100 rounded-full text-green-600">
+                <i class="fa-solid fa-check-circle text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 rounded-xl border-l-4 border-purple-500 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Active Officers</p>
+                <h3 class="text-3xl font-bold text-gray-800 mt-1">{{ total_officers|default:"0" }}</h3>
+            </div>
+            <div class="p-3 bg-purple-100 rounded-full text-purple-600">
+                <i class="fa-solid fa-user-tie text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Quick Actions -->
+    <div class="lg:col-span-1">
+        <div class="glass-panel rounded-xl shadow-sm overflow-hidden h-full">
+            <div class="px-6 py-4 border-b border-gray-200 bg-white/50">
+                <h3 class="text-lg font-bold text-gray-800">Quick Actions</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <a href="{% url 'manage_officers' %}" class="flex items-center p-4 bg-white/60 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 rounded-lg transition-colors group">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 group-hover:text-indigo-700">Manage Officers</h4>
+                            <p class="text-sm text-gray-500">Add or remove department officers</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'manage_categories' %}" class="flex items-center p-4 bg-white/60 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 rounded-lg transition-colors group">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-tags"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 group-hover:text-indigo-700">Complaint Categories</h4>
+                            <p class="text-sm text-gray-500">Manage types of civic issues</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="lg:col-span-2">
+        <div class="glass-panel rounded-xl shadow-sm overflow-hidden h-full">
+            <div class="px-6 py-4 border-b border-gray-200 bg-white/50 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">Recent Complaints</h3>
+                <a href="{% url 'assign_complaints' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">View All</a>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50/50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">ID</th>
+                            <th scope="col" class="px-6 py-3">Category</th>
+                            <th scope="col" class="px-6 py-3">Title</th>
+                            <th scope="col" class="px-6 py-3">Status</th>
+                            <th scope="col" class="px-6 py-3">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in recent_complaints %}
+                        <tr class="bg-white/40 border-b hover:bg-black/5 transition-colors">
+                            <td class="px-6 py-4 font-medium text-gray-900">#{{ forloop.counter }}</td>
+                            <td class="px-6 py-4">{{ complaint.category.name }}</td>
+                            <td class="px-6 py-4">{{ complaint.title|truncatechars:30 }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium 
+                                    {% if complaint.status == 'Pending' %}bg-yellow-100 text-yellow-800
+                                    {% elif complaint.status == 'In Progress' %}bg-blue-100 text-blue-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'assign_complaints' %}" class="font-medium text-indigo-600 hover:underline">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                No recent complaints found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

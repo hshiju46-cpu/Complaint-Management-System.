@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Report an Issue - CivicVoice{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Report an Issue</h1>
+        <p class="text-gray-500 mt-2">Submit a new civic complaint to the relevant department.</p>
+    </div>
+    <div class="mt-4 md:mt-0">
+        <a href="{% url 'user_dashboard' %}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="flex items-center justify-center">
+    <div class="w-full max-w-3xl">
+        <div class="glass-panel rounded-xl shadow-sm overflow-hidden h-full">
+            <div class="px-6 py-4 border-b border-gray-200 bg-white/50">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-bullhorn text-indigo-500 mr-2"></i> Issue Details</h3>
+            </div>
+            <div class="p-6 md:p-8">
+                <form action="{% url 'submit_complaint' %}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <div class="grid grid-cols-1 gap-6">
+                        <!-- Category Selection -->
+                        <div>
+                            <label for="category_id" class="block text-sm font-medium text-gray-700 mb-1">Issue Category <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </span>
+                                <select name="category_id" id="category_id" required
+                                    class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm transition-all shadow-sm">
+                                    <option value="" disabled selected>Select a category...</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500">Choose the category that best fits your issue.</p>
+                        </div>
+
+                        <!-- Title -->
+                        <div>
+                            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Issue Title <span class="text-red-500">*</span></label>
+                            <input type="text" name="title" id="title" required
+                                class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm transition-all shadow-sm"
+                                placeholder="Briefly describe the issue (e.g., Pothole on Main Street)">
+                        </div>
+
+                        <!-- Place -->
+                        <div>
+                            <label for="place" class="block text-sm font-medium text-gray-700 mb-1">Place / Location <span class="text-red-500">*</span></label>
+                            <input type="text" name="place" id="place" required
+                                class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm transition-all shadow-sm"
+                                placeholder="E.g., 123 Main Street, near City Park">
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Detailed Description <span class="text-red-500">*</span></label>
+                            <textarea name="description" id="description" rows="5" required
+                                class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/50 backdrop-blur-sm transition-all shadow-sm"
+                                placeholder="Provide detailed information about the issue, including specific location, severity, and any other relevant details..."></textarea>
+                            <p class="mt-1 text-xs text-gray-500">Be as specific as possible to help the officers locate and resolve the issue quickly.</p>
+                        </div>
+
+                        <!-- Evidence (Optional) -->
+                        <div>
+                            <label for="evidence" class="block text-sm font-medium text-gray-700 mb-1">Upload Evidence (Image)</label>
+                            <input type="file" name="evidence" id="evidence" accept="image/*"
+                                class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-gray-300 rounded-lg p-1 bg-white/50">
+                            <p class="mt-1 text-xs text-gray-500">Optional: Upload a clear image showing the issue (Max 5MB).</p>
+                        </div>
+
+                        <!-- Alert Box -->
+                        <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-md">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fa-solid fa-circle-info text-blue-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-blue-700">
+                                        Filing false complaints may lead to account suspension. Please ensure all details provided are accurate.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-2">
+                            <button type="submit"
+                                class="w-full flex justify-center items-center py-3 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                <i class="fa-solid fa-paper-plane mr-2"></i> Submit Report
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

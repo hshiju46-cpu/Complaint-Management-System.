@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - CivicVoice{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Edit Profile</h1>
+        <p class="text-gray-500 mt-2">Update your personal information and contact details.</p>
+    </div>
+    <div class="mt-4 md:mt-0 flex gap-3">
+        <a href="{% url 'profile' %}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Cancel
+        </a>
+    </div>
+</div>
+
+<div class="glass-panel rounded-xl shadow-sm overflow-hidden mb-8 max-w-4xl mx-auto">
+    <div class="px-6 py-4 border-b border-gray-200 bg-white/50">
+        <h3 class="text-lg font-bold text-gray-800">Update Information</h3>
+    </div>
+    <div class="p-8">
+        <form action="{% url 'edit_profile' %}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <!-- Profile Image Upload -->
+                <div class="flex-shrink-0 flex flex-col items-center">
+                    <div class="relative group cursor-pointer mb-2">
+                        {% if user.profile %}
+                            <img src="{{ user.profile.url }}" alt="{{ user.fullname }}" class="w-40 h-40 rounded-full object-cover border-4 border-indigo-100 shadow-sm" id="profile_preview">
+                        {% else %}
+                            <div class="w-40 h-40 rounded-full bg-indigo-100 flex items-center justify-center border-4 border-white shadow-sm" id="profile_placeholder">
+                                <span class="text-indigo-600 font-bold text-5xl">{{ user.fullname|make_list|first|upper }}</span>
+                            </div>
+                            <img src="" alt="Profile Preview" class="w-40 h-40 rounded-full object-cover border-4 border-indigo-100 shadow-sm hidden" id="profile_preview">
+                        {% endif %}
+                        
+                        <label for="profile_upload" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            <i class="fa-solid fa-camera text-2xl"></i>
+                        </label>
+                    </div>
+                    
+                    <input type="file" id="profile_upload" name="profile" class="hidden" accept="image/*">
+                    <span class="text-sm text-gray-500">Click image to change</span>
+                </div>
+
+                <!-- Form Fields -->
+                <div class="flex-grow w-full space-y-6">
+                    <div>
+                        <label for="fullname" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="fullname" name="fullname" value="{{ user.fullname }}" required
+                            class="block w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white/50 backdrop-blur-sm transition-colors text-gray-900">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-gray-400 font-normal">(Cannot be changed)</span></label>
+                            <input type="email" id="email" value="{{ user.email }}" disabled
+                                class="block w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" value="{{ user.phone|default:'' }}"
+                                class="block w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white/50 backdrop-blur-sm transition-colors text-gray-900">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                        <textarea id="address" name="address" rows="3"
+                            class="block w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white/50 backdrop-blur-sm transition-colors text-gray-900">{{ user.address|default:'' }}</textarea>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-gray-100 flex justify-end gap-3">
+                        <a href="{% url 'profile' %}" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </a>
+                        <button type="submit" class="px-5 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Image preview functionality
+    const profileUpload = document.getElementById('profile_upload');
+    const profilePreview = document.getElementById('profile_preview');
+    const profilePlaceholder = document.getElementById('profile_placeholder');
+
+    if(profileUpload) {
+        profileUpload.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    profilePreview.src = e.target.result;
+                    profilePreview.classList.remove('hidden');
+                    if(profilePlaceholder) {
+                        profilePlaceholder.classList.add('hidden');
+                    }
+                }
+                
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+    }
+</script>
+{% endblock %}

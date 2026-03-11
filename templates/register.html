@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - CivicVoice{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom Background for Login/Register */
+    body {
+        background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                    url("{% static 'park-lujiazui-financial-centre.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+    }
+    
+    .register-glass {
+        background: rgba(255, 255, 255, 0.79);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-gradient {
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4);
+    }
+    
+    .input-group:focus-within label {
+        color: #4f46e5;
+    }
+</style>
+
+<div class="flex items-center justify-center min-h-[85vh] py-12 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-5xl animate-fade-in" style="animation-duration: 0.6s;">
+        <div class="register-glass rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row shadow-2xl">
+            <!-- Left Side: Branding/Visual -->
+            <div class="md:w-2/5 bg-indigo-600 p-12 text-white flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative elements -->
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 bg-indigo-400/20 rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-3 mb-12">
+                        <i class="fa-solid fa-building-ngo text-3xl"></i>
+                        <span class="text-2xl font-black tracking-tighter">CivicVoice</span>
+                    </div>
+                    
+                    <h2 class="text-4xl lg:text-5xl font-extrabold leading-tight mb-6">Empower Your Voice.</h2>
+                    <p class="text-indigo-100 text-lg font-medium opacity-90 leading-relaxed">
+                        Join thousands of citizens making our community better, one report at a time.
+                    </p>
+                </div>
+                
+                <div class="relative z-10 mt-12">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                                <i class="fa-solid fa-bolt text-sm"></i>
+                            </div>
+                            <span class="font-bold">Real-time tracking</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                                <i class="fa-solid fa-shield-check text-sm"></i>
+                            </div>
+                            <span class="font-bold">Direct officer assignment</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Form -->
+            <div class="md:w-3/5 p-10 lg:p-16 bg-white/60 backdrop-blur-md">
+                <div class="max-w-md mx-auto">
+                    <div class="mb-10 text-center md:text-left">
+                        <h3 class="text-3xl font-black text-gray-900 tracking-tight">Create Account</h3>
+                        <p class="text-gray-500 mt-2 font-medium">Be part of the solution today.</p>
+                    </div>
+
+                    <form action="" method="POST" enctype="multipart/form-data" class="space-y-6">
+                        {% csrf_token %}
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Full Name -->
+                            <div class="input-group">
+                                <label for="fullname" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Full Name</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <input type="text" name="fullname" id="fullname" required
+                                        class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                        placeholder="John Doe">
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="input-group">
+                                <label for="email" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Email</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                        <i class="fa-solid fa-envelope"></i>
+                                    </div>
+                                    <input type="email" name="email" id="email" required
+                                        class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                        placeholder="john@example.com">
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="input-group">
+                                <label for="phone" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Phone</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </div>
+                                    <input type="tel" name="phone" id="phone" required
+                                        class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                        placeholder="+91 98765...">
+                                </div>
+                            </div>
+
+                            <!-- Profile Image -->
+                            <div class="input-group">
+                                <label for="profile" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Profile Photo</label>
+                                <div class="relative group">
+                                    <input type="file" name="profile" id="profile" accept="image/*" required
+                                        class="block w-full px-4 py-2 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none text-sm font-medium file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="input-group">
+                            <label for="address" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Address</label>
+                            <div class="relative group">
+                                <div class="absolute top-3.5 left-4 flex items-start pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <textarea name="address" id="address" rows="2" required
+                                    class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                    placeholder="Your residential address..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Password -->
+                            <div class="input-group">
+                                <label for="password" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Password</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </div>
+                                    <input type="password" name="password" id="password" required
+                                        class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                        placeholder="••••••••">
+                                </div>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="input-group">
+                                <label for="cpassword" class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Confirm</label>
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 transition-colors group-focus-within:text-indigo-600">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </div>
+                                    <input type="password" name="cpassword" id="cpassword" required
+                                        class="block w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm outline-none font-medium"
+                                        placeholder="••••••••">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                            <div class="flex items-center h-5">
+                                <input id="terms" name="terms" type="checkbox" required
+                                    class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded cursor-pointer">
+                            </div>
+                            <div class="ml-3 text-sm">
+                                <label for="terms" class="font-bold text-indigo-900">
+                                    I agree to the Terms and Privacy Policy.
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit"
+                                class="w-full btn-gradient py-4 rounded-2xl text-white font-black text-lg shadow-lg shadow-indigo-200 transform transition-transform active:scale-95">
+                                Register & Join
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-10 text-center">
+                        <p class="text-gray-500 font-medium">
+                            Already a member? 
+                            <a href="{% url 'login' %}" class="font-extrabold text-indigo-600 hover:text-indigo-700 transition-colors">
+                                Sign in here
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
